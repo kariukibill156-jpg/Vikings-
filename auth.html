@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gatekeeper | ✈️ Flight 4:20</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #b71c1c;
+            --secondary: #e53935;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+            --text-light: #ffffff;
+            --text-muted: #aaaaaa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--dark-bg); 
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            padding: 2.5rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+        }
+
+        .brand-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(183, 28, 28, 0.2);
+            color: var(--secondary);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            border: 1px solid rgba(183, 28, 28, 0.4);
+        }
+        .brand-icon svg { width: 32px; height: 32px; }
+
+        .auth-container h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .auth-container p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+        .form-group { position: relative; margin-bottom: 1.25rem; text-align: left; }
+        .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper i { position: absolute; left: 14px; color: var(--text-muted); width: 18px; height: 18px; }
+        .input-wrapper input {
+            width: 100%; padding: 0.85rem 1rem 0.85rem 2.8rem; 
+            background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; color: white; font-family: inherit; font-size: 0.95rem;
+            outline: none; transition: 0.3s;
+        }
+        .input-wrapper input:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(229,57,53,0.15); }
+
+        .auth-btn { width: 100%; background: var(--primary); color: white; padding: 0.95rem; border: none; border-radius: 50px; font-weight: 600; cursor: pointer; transition: 0.3s; font-size: 1rem; margin-top: 1rem; }
+        .auth-btn:hover { background: var(--secondary); transform: translateY(-1px); }
+
+        .toggle-text { margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted); }
+        .toggle-text span { color: var(--secondary); cursor: pointer; font-weight: 600; text-decoration: underline; }
+
+        .alert-box { display: none; background: rgba(229,57,53,0.15); color: #ff8a80; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.85rem; margin-bottom: 1.5rem; border: 1px solid rgba(229,57,53,0.3); text-align: left; align-items: center; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="brand-icon"><i data-lucide="plane"></i></div>
+    <h1 id="auth-title">Welcome Back</h1>
+    <p id="auth-desc">Enter your access credentials to proceed to Flight 4:20</p>
+
+    <div class="alert-box" id="error-alert">
+        <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+        <span id="error-msg">Invalid verification credentials.</span>
+    </div>
+
+    <form id="auth-form">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-wrapper">
+                <i data-lucide="user"></i>
+                <input type="text" id="username" required placeholder="Enter username">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+                <i data-lucide="lock"></i>
+                <input type="password" id="password" required placeholder="Enter account password">
+            </div>
+        </div>
+        <button type="submit" class="auth-btn" id="submit-btn">Authorize Entry</button>
+    </form>
+
+    <div class="toggle-text">
+        <span id="switch-prompt">Don't have access?</span> 
+        <span id="toggle-auth-mode">Create an Account</span>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    let isLoginMode = true;
+    const authForm = document.getElementById('auth-form');
+    const authTitle = document.getElementById('auth-title');
+    const authDesc = document.getElementById('auth-desc');
+    const submitBtn = document.getElementById('submit-btn');
+    const toggleModeBtn = document.getElementById('toggle-auth-mode');
+    const switchPrompt = document.getElementById('switch-prompt');
+    const errorAlert = document.getElementById('error-alert');
+    const errorMsg = document.getElementById('error-msg');
+
+    // Toggle between Login and Registration states
+    toggleModeBtn.addEventListener('click', () => {
+        isLoginMode = !isLoginMode;
+        errorAlert.style.display = 'none';
+        authForm.reset();
+
+        if (isLoginMode) {
+            authTitle.innerText = "Welcome Back";
+            authDesc.innerText = "Enter your access credentials to proceed to Flight 4:20";
+            submitBtn.innerText = "Authorize Entry";
+            switchPrompt.innerText = "Don't have access?";
+            toggleModeBtn.innerText = "Create an Account";
+        } else {
+            authTitle.innerText = "Register Terminal";
+            authDesc.innerText = "Configure a secure profile baseline to register new system access";
+            submitBtn.innerText = "Register & Connect";
+            switchPrompt.innerText = "Already registered?";
+            toggleModeBtn.innerText = "Sign In instead";
+        }
+    });
+
+    // Handle Form Processing
+    authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        errorAlert.style.display = 'none';
+
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!username || !password) return;
+
+        // Retrieve existing database array or create blank baseline
+        let users = JSON.parse(localStorage.getItem('flight420_users')) || [];
+
+        if (isLoginMode) {
+            // Find matched profile configurations
+            const matchedUser = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+            
+            if (matchedUser) {
+                // Set explicit session token flag configuration
+                localStorage.setItem('flight420_session', JSON.stringify({ loggedIn: true, user: username }));
+                window.location.href = 'index.html';
+            } else {
+                showError("Authentication failed. Invalid username or security configuration.");
+            }
+        } else {
+            // Check if username has already been claimed
+            const userExists = users.some(u => u.username.toLowerCase() === username.toLowerCase());
+            
+            if (userExists) {
+                showError("Registration blocked. That account handle is already taken.");
+            } else {
+                // Save new record tracking indices
+                users.push({ username, password });
+                localStorage.setItem('flight420_users', JSON.stringify(users));
+                
+                // Immediately establish verified session logic redirecting out
+                localStorage.setItem('flight420_session', JSON.stringify({ loggedIn: true, user: username }));
+                window.location.href = 'index.html';
+            }
+        }
+    });
+
+    function showError(message) {
+        errorMsg.innerText = message;
+        errorAlert.style.display = 'flex';
+    }
+</script>
+</body>
+</html>
